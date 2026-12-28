@@ -1,6 +1,8 @@
 # Compilação e binários Free Pascal / Lazarus
 BreakoutDOS
 BreakoutDOS.exe
+tests/BreakoutTests
+tests/BreakoutTests.exe
 lib/
 *.ppu
 *.o
