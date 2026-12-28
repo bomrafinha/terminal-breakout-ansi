@@ -364,7 +364,7 @@ begin
   end;
 
   Buf.PutText(SX - 1, 20, '╠════════════════════╣', dcCyan, dcBlack);
-  Buf.PutText(SX + 1, 21, '◄►/AD:Move SPC:Go', dcLightGray, dcBlack);
+  Buf.PutText(SX + 1, 21, '<>/AD:Move SPC:Go', dcLightGray, dcBlack);
   if SoundOn then
   begin
     Buf.PutText(SX + 1, 22, 'P:Pause S:Snd ON ', dcLightGray, dcBlack);

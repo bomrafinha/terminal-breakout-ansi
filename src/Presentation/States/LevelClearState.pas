@@ -59,7 +59,7 @@ begin
   inherited Render(Buf, SoundOn);
   Buf.FillRect(14, 9, 46, 15, ' ', dcWhite, dcBlue);
   Buf.DrawDoubleBox(14, 9, 46, 15, dcLightGreen, dcBlue);
-  Buf.PutTextCentered(10, 15, 45, '★ STAGE CLEAR! ★', dcYellow, dcBlue);
+  Buf.PutTextCentered(10, 15, 45, '* STAGE CLEAR! *', dcYellow, dcBlue);
   Buf.PutTextCentered(12, 15, 45, Format('BONUS: +%d PTS', [500 * FWorld.Level]), dcLightGreen, dcBlue);
   Buf.PutTextCentered(14, 15, 45, 'NEXT: ' + TLevelFactory.LevelName(FWorld.Level + 1), dcLightCyan, dcBlue);
 end;

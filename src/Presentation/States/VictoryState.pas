@@ -44,7 +44,7 @@ begin
   inherited Render(Buf, SoundOn);
   Buf.FillRect(12, 8, 48, 16, ' ', dcWhite, dcBlue);
   Buf.DrawDoubleBox(12, 8, 48, 16, dcYellow, dcBlue);
-  Buf.PutTextCentered(9, 13, 47, '★ ★ ★  VICTORY!  ★ ★ ★', dcYellow, dcBlue);
+  Buf.PutTextCentered(9, 13, 47, '* * *  VICTORY!  * * *', dcYellow, dcBlue);
   Buf.PutTextCentered(11, 13, 47,
     Format('ALL %d RETRO STAGES CLEARED!', [TLevelFactory.TotalLevels]), dcLightGreen, dcBlue);
   Buf.PutTextCentered(13, 13, 47, Format('FINAL SCORE: %d', [FWorld.Score]), dcWhite, dcBlue);
