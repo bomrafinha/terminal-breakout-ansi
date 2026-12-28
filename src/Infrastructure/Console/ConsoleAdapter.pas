@@ -1,0 +1,352 @@
+{ Unit adaptadora para entrada e saída no terminal (Adapter Pattern).
+  Isola chamadas específicas de sistema operacional (Unix TermIO/BaseUnix ou
+  fallback Crt no Windows) para modo raw, tela alternativa, som e leitura
+  não-bloqueante do teclado. }
+unit ConsoleAdapter;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  SysUtils, GameTypes, ScreenBuffer
+  {$IFDEF UNIX}
+  , BaseUnix, TermIO
+  {$ELSE}
+  , Crt
+  {$ENDIF}
+  ;
+
+type
+  { Adaptador que controla o terminal em modo bruto e traduz teclas em ações do jogo }
+  TConsoleAdapter = class
+  private
+    FBuffer: TScreenBuffer;
+    FInitialized: Boolean;
+    FSoundEnabled: Boolean;
+    {$IFDEF UNIX}
+    FOrigTermIOS: Termios;
+    FTermSaved: Boolean;
+    FHeldLeftTimer: Double;
+    FHeldRightTimer: Double;
+    {$ENDIF}
+    { Configura o terminal em modo não-canônico e sem eco de caracteres }
+    procedure EnableRawMode;
+    { Restaura as configurações originais do terminal antes de encerrar }
+    procedure RestoreTerminal;
+    { Lê todos os bytes disponíveis no stdin sem bloquear o loop principal }
+    function ReadAvailableBytes(out Buf: AnsiString): Integer;
+  public
+    { Cria o adaptador e o buffer duplo de tela associado }
+    constructor Create;
+    { Garante o desligamento seguro do terminal e libera o buffer de tela }
+    destructor Destroy; override;
+    { Entra no modo raw, ativa tela alternativa e oculta o cursor }
+    procedure Initialize;
+    { Reseta cores, exibe o cursor, sai da tela alternativa e restaura o terminal }
+    procedure Shutdown;
+    { Envia para o terminal apenas as diferenças acumuladas no buffer }
+    procedure Present;
+    { Emite o sinal sonoro nativo do terminal (bell), se o som estiver habilitado }
+    procedure Beep;
+    { Lê e interpreta as teclas disponíveis, retornando o estado de entrada normalizado }
+    function PollInput(Dt: Double): TInputState;
+    property Buffer: TScreenBuffer read FBuffer;
+    property SoundEnabled: Boolean read FSoundEnabled write FSoundEnabled;
+  end;
+
+implementation
+
+constructor TConsoleAdapter.Create;
+begin
+  inherited Create;
+  FBuffer := TScreenBuffer.Create(SCREEN_WIDTH, SCREEN_HEIGHT);
+  FInitialized := False;
+  FSoundEnabled := True;
+  {$IFDEF UNIX}
+  FTermSaved := False;
+  FHeldLeftTimer := 0.0;
+  FHeldRightTimer := 0.0;
+  {$ENDIF}
+end;
+
+destructor TConsoleAdapter.Destroy;
+begin
+  Shutdown;
+  FBuffer.Free;
+  inherited Destroy;
+end;
+
+procedure TConsoleAdapter.EnableRawMode;
+{$IFDEF UNIX}
+var
+  Raw: Termios;
+begin
+  if IsATTY(StdInputHandle) = 1 then
+  begin
+    if TCGetAttr(StdInputHandle, FOrigTermIOS) = 0 then
+    begin
+      FTermSaved := True;
+      Raw := FOrigTermIOS;
+      Raw.c_lflag := Raw.c_lflag and not (ICANON or ECHO);
+      Raw.c_iflag := Raw.c_iflag and not (IXON or ICRNL);
+      Raw.c_cc[VMIN] := 0;
+      Raw.c_cc[VTIME] := 0;
+      TCSetAttr(StdInputHandle, TCSANOW, Raw);
+    end;
+  end;
+end;
+{$ELSE}
+begin
+  CursorOff;
+end;
+{$ENDIF}
+
+procedure TConsoleAdapter.RestoreTerminal;
+{$IFDEF UNIX}
+begin
+  if FTermSaved then
+  begin
+    TCSetAttr(StdInputHandle, TCSANOW, FOrigTermIOS);
+    FTermSaved := False;
+  end;
+end;
+{$ELSE}
+begin
+  CursorOn;
+end;
+{$ENDIF}
+
+procedure TConsoleAdapter.Initialize;
+begin
+  if FInitialized then
+  begin
+    Exit;
+  end;
+  EnableRawMode;
+  { Ativa tela alternativa, oculta cursor e limpa a tela }
+  Write(#27'[?1049h'#27'[?25l'#27'[2J'#27'[H');
+  Flush(Output);
+  FBuffer.InvalidateAll;
+  FInitialized := True;
+end;
+
+procedure TConsoleAdapter.Shutdown;
+begin
+  if not FInitialized then
+  begin
+    Exit;
+  end;
+  { Reseta atributos de cor, reexibe cursor e sai da tela alternativa }
+  Write(#27'[0m'#27'[?25h'#27'[?1049l');
+  Flush(Output);
+  RestoreTerminal;
+  FInitialized := False;
+end;
+
+procedure TConsoleAdapter.Present;
+var
+  Stream: AnsiString;
+begin
+  if not FInitialized then
+  begin
+    Exit;
+  end;
+  Stream := FBuffer.BuildDiffStream;
+  if Length(Stream) > 0 then
+  begin
+    Write(Stream);
+    Flush(Output);
+  end;
+end;
+
+procedure TConsoleAdapter.Beep;
+begin
+  if FSoundEnabled and FInitialized then
+  begin
+    Write(#7);
+    Flush(Output);
+  end;
+end;
+
+function TConsoleAdapter.ReadAvailableBytes(out Buf: AnsiString): Integer;
+{$IFDEF UNIX}
+var
+  FDSet: TFDSet;
+  TV: TTimeVal;
+  RawBuf: array[0..63] of Char;
+  BytesRead: TSSize;
+begin
+  Buf := '';
+  Result := 0;
+  fpFD_ZERO(FDSet);
+  fpFD_SET(StdInputHandle, FDSet);
+  TV.tv_sec := 0;
+  TV.tv_usec := 0;
+  if fpSelect(StdInputHandle + 1, @FDSet, nil, nil, @TV) > 0 then
+  begin
+    BytesRead := fpRead(StdInputHandle, RawBuf[0], SizeOf(RawBuf));
+    if BytesRead > 0 then
+    begin
+      SetString(Buf, PAnsiChar(@RawBuf[0]), BytesRead);
+      Result := BytesRead;
+    end;
+  end;
+end;
+{$ELSE}
+var
+  Ch: Char;
+begin
+  Buf := '';
+  while KeyPressed do
+  begin
+    Ch := ReadKey;
+    Buf := Buf + Ch;
+  end;
+  Result := Length(Buf);
+end;
+{$ENDIF}
+
+function TConsoleAdapter.PollInput(Dt: Double): TInputState;
+var
+  Data: AnsiString;
+  I: Integer;
+  Ch: Char;
+  HoldDuration: Double;
+begin
+  Result.LastAction := iaNone;
+  HoldDuration := 0.085;
+
+  {$IFDEF UNIX}
+  if FHeldLeftTimer > 0 then
+  begin
+    FHeldLeftTimer := FHeldLeftTimer - Dt;
+  end;
+  if FHeldRightTimer > 0 then
+  begin
+    FHeldRightTimer := FHeldRightTimer - Dt;
+  end;
+  {$ENDIF}
+
+  if ReadAvailableBytes(Data) > 0 then
+  begin
+    I := 1;
+    while I <= Length(Data) do
+    begin
+      Ch := Data[I];
+      if Ch = #27 then
+      begin
+        if (I + 2 <= Length(Data)) and (Data[I + 1] = '[') then
+        begin
+          case Data[I + 2] of
+            'D':
+              begin
+                {$IFDEF UNIX}
+                FHeldLeftTimer := HoldDuration;
+                FHeldRightTimer := 0;
+                {$ENDIF}
+                Result.LastAction := iaLeft;
+              end;
+            'C':
+              begin
+                {$IFDEF UNIX}
+                FHeldRightTimer := HoldDuration;
+                FHeldLeftTimer := 0;
+                {$ENDIF}
+                Result.LastAction := iaRight;
+              end;
+          end;
+          Inc(I, 3);
+          Continue;
+        end
+        else if (I + 1 <= Length(Data)) and (Data[I + 1] = 'O') and (I + 2 <= Length(Data)) then
+        begin
+          case Data[I + 2] of
+            'D':
+              begin
+                {$IFDEF UNIX}
+                FHeldLeftTimer := HoldDuration;
+                FHeldRightTimer := 0;
+                {$ENDIF}
+                Result.LastAction := iaLeft;
+              end;
+            'C':
+              begin
+                {$IFDEF UNIX}
+                FHeldRightTimer := HoldDuration;
+                FHeldLeftTimer := 0;
+                {$ENDIF}
+                Result.LastAction := iaRight;
+              end;
+          end;
+          Inc(I, 3);
+          Continue;
+        end
+        else
+        begin
+          Result.LastAction := iaQuit;
+          Inc(I);
+          Continue;
+        end;
+      end
+      {$IFNDEF UNIX}
+      else if Ch = #0 then
+      begin
+        if I + 1 <= Length(Data) then
+        begin
+          case Data[I + 1] of
+            #75: Result.LastAction := iaLeft;
+            #77: Result.LastAction := iaRight;
+          end;
+          Inc(I, 2);
+          Continue;
+        end;
+      end
+      {$ENDIF}
+      else
+      begin
+        case UpCase(Ch) of
+          'A', 'H':
+            begin
+              {$IFDEF UNIX}
+              FHeldLeftTimer := HoldDuration;
+              FHeldRightTimer := 0;
+              {$ENDIF}
+              Result.LastAction := iaLeft;
+            end;
+          'D', 'L':
+            begin
+              {$IFDEF UNIX}
+              FHeldRightTimer := HoldDuration;
+              FHeldLeftTimer := 0;
+              {$ENDIF}
+              Result.LastAction := iaRight;
+            end;
+          ' ':
+            Result.LastAction := iaLaunch;
+          #13, #10:
+            Result.LastAction := iaConfirm;
+          'P':
+            Result.LastAction := iaPause;
+          'Q':
+            Result.LastAction := iaQuit;
+          'R':
+            Result.LastAction := iaRestart;
+          'S':
+            Result.LastAction := iaToggleSound;
+        end;
+      end;
+      Inc(I);
+    end;
+  end;
+
+  {$IFDEF UNIX}
+  Result.LeftHeld := FHeldLeftTimer > 0;
+  Result.RightHeld := FHeldRightTimer > 0;
+  {$ELSE}
+  Result.LeftHeld := Result.LastAction = iaLeft;
+  Result.RightHeld := Result.LastAction = iaRight;
+  {$ENDIF}
+end;
+
+end.
