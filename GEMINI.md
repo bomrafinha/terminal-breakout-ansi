@@ -8,4 +8,4 @@ Resumo executivo dos pontos críticos:
 - **Build:** autorizado via `lazbuild BreakoutDOS.lpi`; **não** executar `./BreakoutDOS` automaticamente (interativo/TTY).
 - **Persistência e isolamento:** proteger `breakout_hiscore.dat`; ignorar `lib/` e `BreakoutDOS.lps`.
 - **Idioma e encoding:** `pt-BR` e UTF-8 em todo o projeto; usar apenas caminhos relativos.
-- **Git:** livre quando solicitado; nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`.
+- **Git e versionamento:** livre quando solicitado; nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`. Versões seguem `anosDoProjeto.mêsDoRelease.númeroDoRelease` (ex.: `v1.12.1`).

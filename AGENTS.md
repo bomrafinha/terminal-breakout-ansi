@@ -35,6 +35,7 @@ Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto
 - **Idioma e codificação:** português (`pt-BR`) em comentários, documentação e mensagens; **UTF-8** em todos os arquivos.
 - **Caminhos relativos:** usar apenas caminhos relativos em links Markdown, configs e scripts.
 - **Git:** política livre (commits/pushes permitidos quando solicitados pelo usuário). Nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`.
+- **Versionamento:** `anosDoProjeto.mêsDoRelease.númeroDoRelease` (ex.: `1.12.1` — tag `v1.12.1`). Tags `v*` acionam o GitHub Actions para publicar binários Linux e Windows na aba Releases.
 - **Estilo Pascal:** `{$mode objfpc}{$H+}`, cabeçalho breve em português nas units, nomes de tipos com prefixo `T`/`I`, campos privados com `F`.
 
 ## Mapa de Apoio (Carregamento Progressivo)

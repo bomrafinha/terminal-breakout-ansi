@@ -28,5 +28,5 @@ Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto
 - **Não executar** `./BreakoutDOS` automaticamente em sessões não interativas.
 - **Testes:** não há suíte automatizada; não inventar comandos.
 - **Idioma e encoding:** `pt-BR` e UTF-8; caminhos apenas relativos.
-- **Git:** livre quando solicitado; nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`.
+- **Git e versionamento:** livre quando solicitado; nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`. Versões seguem `anosDoProjeto.mêsDoRelease.númeroDoRelease` (ex.: `v1.12.1`), disparando Release automática no GitHub Actions.
 - **Apoio:** regras em `.github/instructions/`, skill em `.github/skills/build-validate/`, prompt em `.github/prompts/build-and-check.prompt.md`.

@@ -11,9 +11,11 @@
   Estética clássica DOS 80×24, renderização 16 cores com double-buffering, loop a 60 FPS, 5 fases e 7 power-ups.
 </p>
 
-<!-- Linha 1: Status, Atividade, Comunidade e Licença (style=plastic) -->
+<!-- Linha 1: Release, Atividade, Comunidade e Licença (style=plastic) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=plastic" alt="Status: Ativo" />
+  <a href="https://github.com/bomrafinha/terminal-breakout-ansi/releases">
+    <img src="https://img.shields.io/github/v/release/bomrafinha/terminal-breakout-ansi?style=plastic&color=brightgreen" alt="Release" />
+  </a>
   <a href="https://github.com/bomrafinha/terminal-breakout-ansi/commits/master">
     <img src="https://img.shields.io/github/last-commit/bomrafinha/terminal-breakout-ansi?style=plastic&color=blue" alt="Último Commit" />
   </a>
@@ -116,6 +118,9 @@ flowchart LR
 ---
 
 ## 🚀 Início Rápido
+
+> [!TIP]
+> Quer só jogar? Baixe o binário pronto para **Linux** ou **Windows** em [Releases](https://github.com/bomrafinha/terminal-breakout-ansi/releases).
 
 ### Pré-requisitos
 
@@ -230,7 +235,8 @@ terminal-breakout-ansi/
 - [x] Persistência local de recorde (`breakout_hiscore.dat`)
 - [x] Documentação multilíngue (EN / PT-BR / ES) e arquivos de apoio de IA
 - [x] GIF de gameplay gravado no terminal em `documentation/images/demo.gif`
-- [ ] Adicionar testes unitários automatizados para `PhysicsEngine` e `LevelFactory`
+- [x] Testes unitários automatizados (`tests/BreakoutTests.lpr`) e CI + Releases Linux/Windows
+- [x] Padrão de versionamento: `<anosDoProjeto>.<mêsDoRelease>.<númeroDoRelease>` (ex.: `v1.12.1`)
 
 Veja as [issues abertas](https://github.com/bomrafinha/terminal-breakout-ansi/issues) para a lista completa de melhorias propostas e problemas conhecidos.
 
