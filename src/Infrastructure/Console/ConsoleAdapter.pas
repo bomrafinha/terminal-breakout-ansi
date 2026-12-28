@@ -13,7 +13,7 @@ uses
   {$IFDEF UNIX}
   , BaseUnix, TermIO
   {$ELSE}
-  , Crt
+  , Windows, Crt
   {$ENDIF}
   ;
 
@@ -29,6 +29,13 @@ type
     FTermSaved: Boolean;
     FHeldLeftTimer: Double;
     FHeldRightTimer: Double;
+    {$ELSE}
+    FOutHandle: THandle;
+    FOrigOutMode: DWORD;
+    FOutModeSaved: Boolean;
+    FOrigOutCP: UINT;
+    FOrigInCP: UINT;
+    FCodePageSaved: Boolean;
     {$ENDIF}
     { Configura o terminal em modo não-canônico e sem eco de caracteres }
     procedure EnableRawMode;
@@ -67,6 +74,13 @@ begin
   FTermSaved := False;
   FHeldLeftTimer := 0.0;
   FHeldRightTimer := 0.0;
+  {$ELSE}
+  FOutHandle := INVALID_HANDLE_VALUE;
+  FOrigOutMode := 0;
+  FOutModeSaved := False;
+  FOrigOutCP := 0;
+  FOrigInCP := 0;
+  FCodePageSaved := False;
   {$ENDIF}
 end;
 
@@ -97,7 +111,27 @@ begin
   end;
 end;
 {$ELSE}
+const
+  ENABLE_VT_PROCESSING = $0004;
+var
+  Mode: DWORD;
 begin
+  { Ativa processamento de sequências ANSI (VT100) e codepage UTF-8 no console Windows }
+  FOutHandle := GetStdHandle(STD_OUTPUT_HANDLE);
+  if (FOutHandle <> INVALID_HANDLE_VALUE) and (FOutHandle <> 0) then
+  begin
+    if GetConsoleMode(FOutHandle, Mode) then
+    begin
+      FOrigOutMode := Mode;
+      FOutModeSaved := True;
+      SetConsoleMode(FOutHandle, Mode or ENABLE_VT_PROCESSING);
+    end;
+  end;
+  FOrigOutCP := GetConsoleOutputCP;
+  FOrigInCP := GetConsoleCP;
+  FCodePageSaved := True;
+  SetConsoleOutputCP(CP_UTF8);
+  SetConsoleCP(CP_UTF8);
   CursorOff;
 end;
 {$ENDIF}
@@ -114,6 +148,17 @@ end;
 {$ELSE}
 begin
   CursorOn;
+  if FOutModeSaved then
+  begin
+    SetConsoleMode(FOutHandle, FOrigOutMode);
+    FOutModeSaved := False;
+  end;
+  if FCodePageSaved then
+  begin
+    SetConsoleOutputCP(FOrigOutCP);
+    SetConsoleCP(FOrigInCP);
+    FCodePageSaved := False;
+  end;
 end;
 {$ENDIF}
 
