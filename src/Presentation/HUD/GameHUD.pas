@@ -49,7 +49,7 @@ type
     { Limpa mensagens de status e flash de borda ao iniciar ou reiniciar uma partida }
     procedure ResetStatus;
     { Desenha a moldura dupla ao redor da área jogável com o título do jogo }
-    procedure RenderPlayfieldFrame(Buf: TScreenBuffer);
+    procedure RenderPlayfieldFrame(Buf: TScreenBuffer; ShakeAmount: Double = 0.0);
     { Renderiza todo o painel lateral direito com métricas, power-ups e controles }
     procedure RenderSidebar(Buf: TScreenBuffer; Score, Level: Integer;
       const LevelTitle: string; Lives, Combo, BricksLeft: Integer;
@@ -252,9 +252,10 @@ begin
   end;
 end;
 
-procedure TGameHUD.RenderPlayfieldFrame(Buf: TScreenBuffer);
+procedure TGameHUD.RenderPlayfieldFrame(Buf: TScreenBuffer; ShakeAmount: Double);
 var
   FrameColor: TDosColor;
+  TitleOffset: Integer;
 begin
   if FBorderFlashTimer > 0 then
   begin
@@ -265,9 +266,22 @@ begin
     FrameColor := dcLightCyan;
   end;
 
+  TitleOffset := 0;
+  if ShakeAmount > 0 then
+  begin
+    if (Trunc(ShakeAmount * 45) mod 2) = 0 then
+    begin
+      TitleOffset := -1;
+    end
+    else
+    begin
+      TitleOffset := 1;
+    end;
+  end;
+
   Buf.DrawDoubleBox(FIELD_LEFT - 1, FIELD_TOP - 1, FIELD_RIGHT + 1, FIELD_BOTTOM + 1,
     FrameColor, dcBlack);
-  Buf.PutText(FIELD_LEFT + 2, FIELD_TOP - 1, ' BREAKOUT // DOS EDITION ', dcYellow, dcBlue);
+  Buf.PutText(FIELD_LEFT + 2 + TitleOffset, FIELD_TOP - 1, ' BREAKOUT // DOS EDITION ', dcYellow, dcBlue);
 end;
 
 procedure TGameHUD.RenderSidebar(Buf: TScreenBuffer; Score, Level: Integer;

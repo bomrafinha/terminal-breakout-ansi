@@ -69,7 +69,7 @@ end;
 procedure TBaseGameState.Render(Buf: TScreenBuffer; SoundOn: Boolean);
 begin
   Buf.Clear(dcLightGray, dcBlack);
-  FWorld.HUD.RenderPlayfieldFrame(Buf);
+  FWorld.HUD.RenderPlayfieldFrame(Buf, FWorld.ScreenShake);
   FWorld.HUD.RenderSidebar(Buf, FWorld.Score, FWorld.Level,
     TLevelFactory.LevelName(FWorld.Level), FWorld.Lives, FWorld.Combo,
     FWorld.CountDestructibleBricks, FWorld.Paddle,
