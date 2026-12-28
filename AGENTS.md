@@ -1,6 +1,6 @@
 # AGENTS.md — Breakout DOS Edition (`terminal-breakout-ansi`)
 
-> **Arquivos de apoio** neste repositório: instruções globais (`AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`), regras escopadas (`.github/instructions/`, `.agents/rules/`), skill (`.github/skills/` + `.agents/skills.json`), prompt/workflow (`.github/prompts/`, `.agents/workflows/`) e o relatório [documentation/ARQUIVOS_DE_APOIO_IA.md](documentation/ARQUIVOS_DE_APOIO_IA.md).
+> **Arquivos de apoio** neste repositório: instruções globais (`AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`), regras escopadas (`.github/instructions/`, `.agents/rules/`), skill (`.github/skills/` + `.agents/skills.json`) e prompt/workflow (`.github/prompts/`, `.agents/workflows/`).
 
 ## Visão Geral e Arquitetura
 Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto Lazarus `BreakoutDOS.lpi`), renderizado via ANSI 16 cores (80×24) com double-buffering e loop de 60 FPS.
@@ -13,7 +13,7 @@ Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto
 
 ## Fontes de Verdade e Isolamento de Contexto
 - **Ativas:** código em `src/`, `BreakoutDOS.lpi`, `BreakoutDOS.lpr` e documentação corrente em `documentation/`.
-- **Histórico (somente leitura):** `docs/rodada-01.md` a `docs/rodada-06.md`. Nunca reescrever ou misturar com o estado atual sem checar o código real.
+- **Histórico de rodadas:** migrado para issues fechadas no GitHub (`#1`–`#13`).
 - **Ignorar leitura:** `lib/`, binário `BreakoutDOS`, `BreakoutDOS.lps` e `.github/modernize/.runtime/`.
 
 ## Invariantes Críticos
@@ -40,7 +40,7 @@ Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto
 ## Mapa de Apoio (Carregamento Progressivo)
 - **Regras escopadas:** `.github/instructions/` (espelho em `.agents/rules/`)
   - `pascal-architecture` — invariantes de Pascal, camadas, memória e loop 60 FPS
-  - `docs-and-state` — isolamento de `docs/`, `documentation/` e `breakout_hiscore.dat`
+  - `docs-and-state` — padrões de `documentation/`, `README*.md` e proteção de `breakout_hiscore.dat`
 - **Skill:** `.github/skills/build-validate/SKILL.md` (referenciada por `.agents/skills.json`) — compilar e validar o projeto com `lazbuild`/`fpc`
 - **Prompt / Workflow:** `.github/prompts/build-and-check.prompt.md` e `.agents/workflows/build-and-check.md`
 

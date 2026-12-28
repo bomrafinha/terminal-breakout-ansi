@@ -13,7 +13,7 @@ Jogo terminal estilo Breakout em **Object Pascal / Free Pascal** (`fpc`, projeto
 
 ## Fontes de Verdade e Isolamento
 - **Ativas:** `src/`, `BreakoutDOS.lpi`, `BreakoutDOS.lpr` e `documentation/`.
-- **Histórico (somente leitura):** `docs/rodada-01.md` a `docs/rodada-06.md`.
+- **Histórico de rodadas:** migrado para issues fechadas no GitHub (`#1`–`#13`).
 - **Ignorar leitura:** `lib/`, binário `BreakoutDOS`, `BreakoutDOS.lps` e `.github/modernize/.runtime/`.
 
 ## Invariantes Críticos

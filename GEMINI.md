@@ -6,6 +6,6 @@ Resumo executivo dos pontos críticos:
 - **Stack:** Object Pascal / Free Pascal (`fpc`, Lazarus `BreakoutDOS.lpi`), jogo terminal ANSI 80×24 a 60 FPS.
 - **Arquitetura:** `src/Core`, `src/Domain`, `src/Infrastructure/Console`, `src/Presentation`; novas units exigem registro em `BreakoutDOS.lpi`.
 - **Build:** autorizado via `lazbuild BreakoutDOS.lpi`; **não** executar `./BreakoutDOS` automaticamente (interativo/TTY).
-- **Persistência e isolamento:** proteger `breakout_hiscore.dat`; tratar `docs/rodada-*.md` como histórico somente leitura; ignorar `lib/` e `BreakoutDOS.lps`.
+- **Persistência e isolamento:** proteger `breakout_hiscore.dat`; ignorar `lib/` e `BreakoutDOS.lps`.
 - **Idioma e encoding:** `pt-BR` e UTF-8 em todo o projeto; usar apenas caminhos relativos.
 - **Git:** livre quando solicitado; nunca versionar binários, `lib/`, `BreakoutDOS.lps` ou `breakout_hiscore.dat`.

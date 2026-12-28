@@ -11,7 +11,7 @@ Leia inicialmente:
 Regras fixas:
 - Usar apenas comandos reais (`lazbuild BreakoutDOS.lpi` ou `fpc` conforme a skill `build-validate`).
 - Não executar `./BreakoutDOS` em sessão não interativa.
-- Não tocar em `docs/rodada-*.md` nem em `breakout_hiscore.dat`.
+- Não tocar em `breakout_hiscore.dat`.
 
 Tarefa:
 1. Confirme se toda unit `.pas` em `src/` está listada em `BreakoutDOS.lpi`.

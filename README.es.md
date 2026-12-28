@@ -198,8 +198,7 @@ terminal-breakout-ansi/
 │   └── Presentation/
 │       ├── HUD/                   # GameHUD (panel lateral y récord)
 │       └── States/                # IGameState y 6 estados concretos
-├── docs/                          # Histórico de rondas de desarrollo (solo lectura, portugués)
-├── documentation/                 # Documentación estandarizada (en, pt-BR, es, informes)
+├── documentation/                 # Documentación estandarizada (en, pt-BR, es, imágenes)
 ├── LICENSE                        # Licencia MIT
 ├── README.md                      # Documentación en inglés (principal)
 ├── README.pt-BR.md                # Documentación en portugués (Brasil)
@@ -212,8 +211,7 @@ terminal-breakout-ansi/
 
 - [`documentation/es/setup_guide.md`](documentation/es/setup_guide.md) — Instrucciones de compilación (`lazbuild` y `fpc`) y requisitos de terminal.
 - [`documentation/es/architecture.md`](documentation/es/architecture.md) — Diseño en capas, patrón State, bus de eventos y constantes.
-- [`documentation/ARQUIVOS_DE_APOIO_IA.md`](documentation/ARQUIVOS_DE_APOIO_IA.md) — Informe de archivos de apoyo de IA *(portugués)*.
-- `docs/rodada-01.md` – `docs/rodada-06.md` — Registro histórico de rondas *(original en portugués, solo lectura)*.
+- [Issues cerrados (#1–#13)](https://github.com/bomrafinha/terminal-breakout-ansi/issues?q=is%3Aissue+is%3Aclosed) — Correcciones y mejoras archivadas de las rondas 01–06.
 
 ---
 
