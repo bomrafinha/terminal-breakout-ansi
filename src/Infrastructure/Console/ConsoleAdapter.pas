@@ -13,7 +13,7 @@ uses
   {$IFDEF UNIX}
   , BaseUnix, TermIO
   {$ELSE}
-  , Windows, Crt
+  , Windows
   {$ENDIF}
   ;
 
@@ -30,6 +30,9 @@ type
     FHeldLeftTimer: Double;
     FHeldRightTimer: Double;
     {$ELSE}
+    FInHandle: THandle;
+    FOrigInMode: DWORD;
+    FInModeSaved: Boolean;
     FOutHandle: THandle;
     FOrigOutMode: DWORD;
     FOutModeSaved: Boolean;
@@ -75,6 +78,9 @@ begin
   FHeldLeftTimer := 0.0;
   FHeldRightTimer := 0.0;
   {$ELSE}
+  FInHandle := INVALID_HANDLE_VALUE;
+  FOrigInMode := 0;
+  FInModeSaved := False;
   FOutHandle := INVALID_HANDLE_VALUE;
   FOrigOutMode := 0;
   FOutModeSaved := False;
@@ -116,7 +122,7 @@ const
 var
   Mode: DWORD;
 begin
-  { Ativa processamento de sequências ANSI (VT100) e codepage UTF-8 no console Windows }
+  { Ativa processamento de sequências ANSI (VT100) e UTF-8 no console Windows sem usar Crt }
   FOutHandle := GetStdHandle(STD_OUTPUT_HANDLE);
   if (FOutHandle <> INVALID_HANDLE_VALUE) and (FOutHandle <> 0) then
   begin
@@ -127,12 +133,23 @@ begin
       SetConsoleMode(FOutHandle, Mode or ENABLE_VT_PROCESSING);
     end;
   end;
+
+  FInHandle := GetStdHandle(STD_INPUT_HANDLE);
+  if (FInHandle <> INVALID_HANDLE_VALUE) and (FInHandle <> 0) then
+  begin
+    if GetConsoleMode(FInHandle, Mode) then
+    begin
+      FOrigInMode := Mode;
+      FInModeSaved := True;
+      SetConsoleMode(FInHandle, Mode and not (ENABLE_ECHO_INPUT or ENABLE_LINE_INPUT));
+    end;
+  end;
+
   FOrigOutCP := GetConsoleOutputCP;
   FOrigInCP := GetConsoleCP;
   FCodePageSaved := True;
   SetConsoleOutputCP(CP_UTF8);
   SetConsoleCP(CP_UTF8);
-  CursorOff;
 end;
 {$ENDIF}
 
@@ -147,7 +164,11 @@ begin
 end;
 {$ELSE}
 begin
-  CursorOn;
+  if FInModeSaved then
+  begin
+    SetConsoleMode(FInHandle, FOrigInMode);
+    FInModeSaved := False;
+  end;
   if FOutModeSaved then
   begin
     SetConsoleMode(FOutHandle, FOrigOutMode);
@@ -240,13 +261,52 @@ begin
 end;
 {$ELSE}
 var
+  NumEvents, EventsRead: DWORD;
+  Rec: TInputRecord;
   Ch: Char;
 begin
   Buf := '';
-  while KeyPressed do
+  Result := 0;
+  if (FInHandle = INVALID_HANDLE_VALUE) or (FInHandle = 0) then
   begin
-    Ch := ReadKey;
-    Buf := Buf + Ch;
+    Exit;
+  end;
+
+  NumEvents := 0;
+  if not GetNumberOfConsoleInputEvents(FInHandle, NumEvents) then
+  begin
+    Exit;
+  end;
+
+  while NumEvents > 0 do
+  begin
+    EventsRead := 0;
+    if (not ReadConsoleInput(FInHandle, Rec, 1, EventsRead)) or (EventsRead = 0) then
+    begin
+      Break;
+    end;
+    Dec(NumEvents);
+    if (Rec.EventType = KEY_EVENT) and Rec.Event.KeyEvent.bKeyDown then
+    begin
+      case Rec.Event.KeyEvent.wVirtualKeyCode of
+        VK_LEFT:
+          Buf := Buf + #0#75;
+        VK_RIGHT:
+          Buf := Buf + #0#77;
+        VK_ESCAPE:
+          Buf := Buf + #27;
+        VK_RETURN:
+          Buf := Buf + #13;
+        VK_SPACE:
+          Buf := Buf + ' ';
+      else
+        Ch := Rec.Event.KeyEvent.AsciiChar;
+        if Ch <> #0 then
+        begin
+          Buf := Buf + Ch;
+        end;
+      end;
+    end;
   end;
   Result := Length(Buf);
 end;
