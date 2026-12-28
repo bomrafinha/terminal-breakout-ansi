@@ -49,6 +49,15 @@ jobs:
           }
           if (-not $fpcDir) { throw "fpc.exe not found after install" }
           echo "$fpcDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $genFile = Get-ChildItem -Path "C:\tools\freepascal" -Filter "generics.collections.ppu" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($genFile) {
+            $genDir = $genFile.DirectoryName -replace '\\','/'
+            Write-Host "Found rtl-generics at: $genDir"
+            "FPC_EXTRA_FU=-Fu$genDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          } else {
+            Write-Host "Listing C:\tools\freepascal\units:"
+            Get-ChildItem -Path "C:\tools\freepascal\units" -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 40 -ExpandProperty FullName
+          }
 
       - name: Show FPC version
         run: fpc -iV
@@ -57,13 +66,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p "${{ matrix.out_dir }}"
-          EXTRA_FU=""
-          if [ -d "C:/tools/freepascal/units/i386-win32/rtl-generics" ]; then
-            EXTRA_FU="-FuC:/tools/freepascal/units/i386-win32/rtl-generics"
-          fi
           fpc -Mobjfpc -Sh -O3 -Xs -XX \
             -FU"${{ matrix.out_dir }}" \
-            $EXTRA_FU \
+            ${FPC_EXTRA_FU:-} \
             -Fusrc/Core \
             -Fusrc/Infrastructure/Console \
             -Fusrc/Domain/Entities \
@@ -77,13 +82,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p lib/tests
-          EXTRA_FU=""
-          if [ -d "C:/tools/freepascal/units/i386-win32/rtl-generics" ]; then
-            EXTRA_FU="-FuC:/tools/freepascal/units/i386-win32/rtl-generics"
-          fi
           fpc -Mobjfpc -Sh \
             -FUlib/tests -FEtests \
-            $EXTRA_FU \
+            ${FPC_EXTRA_FU:-} \
             -Fusrc/Core \
             -Fusrc/Infrastructure/Console \
             -Fusrc/Domain/Entities \
