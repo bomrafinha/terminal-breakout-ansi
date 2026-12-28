@@ -1,0 +1,31 @@
+# Compilação e binários Free Pascal / Lazarus
+BreakoutDOS
+BreakoutDOS.exe
+lib/
+*.ppu
+*.o
+*.or
+*.compiled
+*.dbg
+*.res
+*.bak
+backup/
+
+# Sessão local do Lazarus
+BreakoutDOS.lps
+
+# Estado local do jogo (recorde)
+breakout_hiscore.dat
+
+# Variáveis de ambiente e segredos locais
+.env
+*.local.*
+
+# Caches e runtimes de extensões / IDE
+.github/modernize/.runtime/
+.vscode/*.log
+.DS_Store
+Thumbs.db
+
+# Relatório local de pendências de documentação (não versionar)
+documentation/PENDENCIAS_DOCUMENTACAO.md
