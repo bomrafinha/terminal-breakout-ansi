@@ -8,7 +8,7 @@ unit TitleState;
 interface
 
 uses
-  SysUtils, GameTypes, ScreenBuffer, BaseGameState;
+  SysUtils, GameTypes, ScreenBuffer, LevelFactory, BaseGameState;
 
 type
   { Estado responsável pela tela de apresentação inicial do Breakout DOS }
@@ -117,7 +117,8 @@ begin
   end;
 
   Buf.PutTextCentered(22, 2, SCREEN_WIDTH - 1,
-    Format('HI-SCORE: %.7d  |  5 STAGES  |  ARROWS/A-D: MOVE  |  Q: QUIT', [FWorld.HUD.HighScore]),
+    Format('HI-SCORE: %.7d  |  %d STAGES  |  ARROWS/A-D: MOVE  |  Q: QUIT',
+      [FWorld.HUD.HighScore, TLevelFactory.TotalLevels]),
     dcLightCyan, dcBlack);
 
   if SoundOn then

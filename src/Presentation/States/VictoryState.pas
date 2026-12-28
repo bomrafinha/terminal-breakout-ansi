@@ -8,7 +8,7 @@ unit VictoryState;
 interface
 
 uses
-  SysUtils, GameTypes, ScreenBuffer, BaseGameState;
+  SysUtils, GameTypes, ScreenBuffer, LevelFactory, BaseGameState;
 
 type
   { Estado exibido ao zerar todas as fases do Breakout DOS }
@@ -45,7 +45,8 @@ begin
   Buf.FillRect(12, 8, 48, 16, ' ', dcWhite, dcBlue);
   Buf.DrawDoubleBox(12, 8, 48, 16, dcYellow, dcBlue);
   Buf.PutTextCentered(9, 13, 47, '★ ★ ★  VICTORY!  ★ ★ ★', dcYellow, dcBlue);
-  Buf.PutTextCentered(11, 13, 47, 'ALL 5 RETRO STAGES CLEARED!', dcLightGreen, dcBlue);
+  Buf.PutTextCentered(11, 13, 47,
+    Format('ALL %d RETRO STAGES CLEARED!', [TLevelFactory.TotalLevels]), dcLightGreen, dcBlue);
   Buf.PutTextCentered(13, 13, 47, Format('FINAL SCORE: %d', [FWorld.Score]), dcWhite, dcBlue);
   Buf.PutTextCentered(15, 13, 47, 'SPACE: PLAY AGAIN  Q: QUIT', dcLightCyan, dcBlue);
 end;
