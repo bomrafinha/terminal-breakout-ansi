@@ -385,7 +385,7 @@ begin
         end;
       end
       {$IFNDEF UNIX}
-      else if Ch = #0 then
+      else if (Ch = #0) or (Ch = #224) then
       begin
         if I + 1 <= Length(Data) then
         begin
