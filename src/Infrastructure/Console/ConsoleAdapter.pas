@@ -63,9 +63,24 @@ type
     function PollInput(Dt: Double): TInputState;
     property Buffer: TScreenBuffer read FBuffer;
     property SoundEnabled: Boolean read FSoundEnabled write FSoundEnabled;
+    { Indica se o processo recebeu SIGINT/SIGTERM (Unix) para encerramento limpo }
+    function SignalQuitRequested: Boolean;
   end;
 
 implementation
+
+{$IFDEF UNIX}
+var
+  GSignalQuit: Boolean = False;
+
+procedure HandleTermSignal(Sig: LongInt); cdecl;
+begin
+  if (Sig = SIGINT) or (Sig = SIGTERM) then
+  begin
+    GSignalQuit := True;
+  end;
+end;
+{$ENDIF}
 
 constructor TConsoleAdapter.Create;
 begin
@@ -115,6 +130,9 @@ begin
       TCSetAttr(StdInputHandle, TCSANOW, Raw);
     end;
   end;
+  GSignalQuit := False;
+  FpSignal(SIGINT, SignalHandler(@HandleTermSignal));
+  FpSignal(SIGTERM, SignalHandler(@HandleTermSignal));
 end;
 {$ELSE}
 const
@@ -161,6 +179,8 @@ begin
     TCSetAttr(StdInputHandle, TCSANOW, FOrigTermIOS);
     FTermSaved := False;
   end;
+  FpSignal(SIGINT, SignalHandler(SIG_DFL));
+  FpSignal(SIGTERM, SignalHandler(SIG_DFL));
 end;
 {$ELSE}
 begin
@@ -443,6 +463,15 @@ begin
 
   Result.LeftHeld := FHeldLeftTimer > 0;
   Result.RightHeld := FHeldRightTimer > 0;
+end;
+
+function TConsoleAdapter.SignalQuitRequested: Boolean;
+begin
+  {$IFDEF UNIX}
+  Result := GSignalQuit;
+  {$ELSE}
+  Result := False;
+  {$ENDIF}
 end;
 
 end.

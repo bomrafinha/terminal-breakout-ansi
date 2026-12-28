@@ -90,7 +90,7 @@ begin
     FCurrentState.OnEnter;
     LastTick := GetTickCount64;
 
-    while not FWorld.RequestQuit do
+    while (not FWorld.RequestQuit) and (not FConsole.SignalQuitRequested) do
     begin
       NowTick := GetTickCount64;
       ElapsedMs := NowTick - LastTick;
