@@ -21,6 +21,8 @@ type
     FBorderFlashTimer: Double;
     FBorderFlashColor: TDosColor;
     FHighScore: Integer;
+    { Retorna o caminho absoluto do arquivo de recorde junto ao executável }
+    function HighScorePath: string;
     { Lê o recorde salvo no arquivo local, caso exista }
     procedure LoadHighScore;
     { Grava o recorde atual no arquivo local (falha não-fatal se somente leitura) }
@@ -98,15 +100,21 @@ begin
   inherited Destroy;
 end;
 
+function TGameHUD.HighScorePath: string;
+begin
+  Result := ExtractFilePath(ParamStr(0)) + HIGHSCORE_FILE;
+end;
+
 procedure TGameHUD.LoadHighScore;
 var
   F: TextFile;
-  ValStr: string;
+  ValStr, Path: string;
 begin
-  if FileExists(HIGHSCORE_FILE) then
+  Path := HighScorePath;
+  if FileExists(Path) then
   begin
     try
-      AssignFile(F, HIGHSCORE_FILE);
+      AssignFile(F, Path);
       Reset(F);
       ReadLn(F, ValStr);
       CloseFile(F);
@@ -122,7 +130,7 @@ var
   F: TextFile;
 begin
   try
-    AssignFile(F, HIGHSCORE_FILE);
+    AssignFile(F, HighScorePath);
     Rewrite(F);
     WriteLn(F, FHighScore);
     CloseFile(F);
