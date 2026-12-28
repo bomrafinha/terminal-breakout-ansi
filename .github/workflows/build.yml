@@ -1,0 +1,110 @@
+name: Build & Test (Linux + Windows)
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["v*"]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: BreakoutDOS-linux-x64
+            binary: BreakoutDOS
+            test_binary: tests/BreakoutTests
+            out_dir: lib/x86_64-linux
+          - os: windows-latest
+            artifact_name: BreakoutDOS-win64.exe
+            binary: BreakoutDOS.exe
+            test_binary: tests/BreakoutTests.exe
+            out_dir: lib/x86_64-win64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Free Pascal (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fpc
+
+      - name: Install Free Pascal (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install freepascal --no-progress -y
+          $fpcDir = Get-ChildItem -Path "C:\FPC" -Filter "fpc.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
+          if (-not $fpcDir) { throw "fpc.exe not found after install" }
+          echo "$fpcDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Show FPC version
+        run: fpc -iV
+
+      - name: Build BreakoutDOS (Release)
+        shell: bash
+        run: |
+          mkdir -p "${{ matrix.out_dir }}"
+          fpc -Mobjfpc -Sh -O3 -Xs -XX \
+            -FU"${{ matrix.out_dir }}" \
+            -Fusrc/Core \
+            -Fusrc/Infrastructure/Console \
+            -Fusrc/Domain/Entities \
+            -Fusrc/Domain/Levels \
+            -Fusrc/Domain/Physics \
+            -Fusrc/Presentation/HUD \
+            -Fusrc/Presentation/States \
+            BreakoutDOS.lpr
+
+      - name: Build & Run Unit Tests
+        shell: bash
+        run: |
+          mkdir -p lib/tests
+          fpc -Mobjfpc -Sh \
+            -FUlib/tests -FEtests \
+            -Fusrc/Core \
+            -Fusrc/Infrastructure/Console \
+            -Fusrc/Domain/Entities \
+            -Fusrc/Domain/Levels \
+            -Fusrc/Domain/Physics \
+            -Fusrc/Presentation/HUD \
+            -Fusrc/Presentation/States \
+            tests/BreakoutTests.lpr
+          ./"${{ matrix.test_binary }}"
+
+      - name: Rename binary for artifact
+        shell: bash
+        run: cp "${{ matrix.binary }}" "${{ matrix.artifact_name }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+  release:
+    name: Publish Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
