@@ -57,8 +57,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p "${{ matrix.out_dir }}"
+          EXTRA_FU=""
+          if [ -d "C:/tools/freepascal/units/i386-win32/rtl-generics" ]; then
+            EXTRA_FU="-FuC:/tools/freepascal/units/i386-win32/rtl-generics"
+          fi
           fpc -Mobjfpc -Sh -O3 -Xs -XX \
             -FU"${{ matrix.out_dir }}" \
+            $EXTRA_FU \
             -Fusrc/Core \
             -Fusrc/Infrastructure/Console \
             -Fusrc/Domain/Entities \
@@ -72,8 +77,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p lib/tests
+          EXTRA_FU=""
+          if [ -d "C:/tools/freepascal/units/i386-win32/rtl-generics" ]; then
+            EXTRA_FU="-FuC:/tools/freepascal/units/i386-win32/rtl-generics"
+          fi
           fpc -Mobjfpc -Sh \
             -FUlib/tests -FEtests \
+            $EXTRA_FU \
             -Fusrc/Core \
             -Fusrc/Infrastructure/Console \
             -Fusrc/Domain/Entities \
