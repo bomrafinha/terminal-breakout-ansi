@@ -24,11 +24,11 @@ type
     FBuffer: TScreenBuffer;
     FInitialized: Boolean;
     FSoundEnabled: Boolean;
+    FHeldLeftTimer: Double;
+    FHeldRightTimer: Double;
     {$IFDEF UNIX}
     FOrigTermIOS: Termios;
     FTermSaved: Boolean;
-    FHeldLeftTimer: Double;
-    FHeldRightTimer: Double;
     {$ELSE}
     FInHandle: THandle;
     FOrigInMode: DWORD;
@@ -73,10 +73,10 @@ begin
   FBuffer := TScreenBuffer.Create(SCREEN_WIDTH, SCREEN_HEIGHT);
   FInitialized := False;
   FSoundEnabled := True;
-  {$IFDEF UNIX}
-  FTermSaved := False;
   FHeldLeftTimer := 0.0;
   FHeldRightTimer := 0.0;
+  {$IFDEF UNIX}
+  FTermSaved := False;
   {$ELSE}
   FInHandle := INVALID_HANDLE_VALUE;
   FOrigInMode := 0;
@@ -322,7 +322,6 @@ begin
   Result.LastAction := iaNone;
   HoldDuration := 0.085;
 
-  {$IFDEF UNIX}
   if FHeldLeftTimer > 0 then
   begin
     FHeldLeftTimer := FHeldLeftTimer - Dt;
@@ -331,7 +330,6 @@ begin
   begin
     FHeldRightTimer := FHeldRightTimer - Dt;
   end;
-  {$ENDIF}
 
   if ReadAvailableBytes(Data) > 0 then
   begin
@@ -346,18 +344,14 @@ begin
           case Data[I + 2] of
             'D':
               begin
-                {$IFDEF UNIX}
                 FHeldLeftTimer := HoldDuration;
                 FHeldRightTimer := 0;
-                {$ENDIF}
                 Result.LastAction := iaLeft;
               end;
             'C':
               begin
-                {$IFDEF UNIX}
                 FHeldRightTimer := HoldDuration;
                 FHeldLeftTimer := 0;
-                {$ENDIF}
                 Result.LastAction := iaRight;
               end;
           end;
@@ -369,18 +363,14 @@ begin
           case Data[I + 2] of
             'D':
               begin
-                {$IFDEF UNIX}
                 FHeldLeftTimer := HoldDuration;
                 FHeldRightTimer := 0;
-                {$ENDIF}
                 Result.LastAction := iaLeft;
               end;
             'C':
               begin
-                {$IFDEF UNIX}
                 FHeldRightTimer := HoldDuration;
                 FHeldLeftTimer := 0;
-                {$ENDIF}
                 Result.LastAction := iaRight;
               end;
           end;
@@ -400,8 +390,18 @@ begin
         if I + 1 <= Length(Data) then
         begin
           case Data[I + 1] of
-            #75: Result.LastAction := iaLeft;
-            #77: Result.LastAction := iaRight;
+            #75:
+              begin
+                FHeldLeftTimer := HoldDuration;
+                FHeldRightTimer := 0;
+                Result.LastAction := iaLeft;
+              end;
+            #77:
+              begin
+                FHeldRightTimer := HoldDuration;
+                FHeldLeftTimer := 0;
+                Result.LastAction := iaRight;
+              end;
           end;
           Inc(I, 2);
           Continue;
@@ -413,18 +413,14 @@ begin
         case UpCase(Ch) of
           'A', 'H':
             begin
-              {$IFDEF UNIX}
               FHeldLeftTimer := HoldDuration;
               FHeldRightTimer := 0;
-              {$ENDIF}
               Result.LastAction := iaLeft;
             end;
           'D', 'L':
             begin
-              {$IFDEF UNIX}
               FHeldRightTimer := HoldDuration;
               FHeldLeftTimer := 0;
-              {$ENDIF}
               Result.LastAction := iaRight;
             end;
           ' ':
@@ -445,13 +441,8 @@ begin
     end;
   end;
 
-  {$IFDEF UNIX}
   Result.LeftHeld := FHeldLeftTimer > 0;
   Result.RightHeld := FHeldRightTimer > 0;
-  {$ELSE}
-  Result.LeftHeld := Result.LastAction = iaLeft;
-  Result.RightHeld := Result.LastAction = iaRight;
-  {$ENDIF}
 end;
 
 end.
