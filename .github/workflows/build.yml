@@ -25,10 +25,10 @@ jobs:
             test_binary: tests/BreakoutTests
             out_dir: lib/x86_64-linux
           - os: windows-latest
-            artifact_name: BreakoutDOS-win64.exe
+            artifact_name: BreakoutDOS-win32.exe
             binary: BreakoutDOS.exe
             test_binary: tests/BreakoutTests.exe
-            out_dir: lib/x86_64-win64
+            out_dir: lib/win32
 
     steps:
       - name: Checkout
@@ -43,7 +43,10 @@ jobs:
         shell: pwsh
         run: |
           choco install freepascal --no-progress -y
-          $fpcDir = Get-ChildItem -Path "C:\FPC" -Filter "fpc.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
+          $fpcDir = Get-ChildItem -Path "C:\tools\freepascal" -Filter "fpc.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
+          if (-not $fpcDir) {
+            $fpcDir = Get-ChildItem -Path "C:\FPC" -Filter "fpc.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
+          }
           if (-not $fpcDir) { throw "fpc.exe not found after install" }
           echo "$fpcDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
